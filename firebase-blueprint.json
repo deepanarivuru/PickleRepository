@@ -1,0 +1,123 @@
+{
+  "entities": {
+    "PickleProduct": {
+      "title": "PickleProduct",
+      "description": "A homemade vegetarian or non-vegetarian pickle jar listing offered by Deepa Pickles.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Display name of the pickle (2-80 chars)." },
+        "category": { "type": "string", "enum": ["veg", "non_veg"], "description": "Vegetarian or non-vegetarian classification." },
+        "description": { "type": "string", "description": "Appetizing ingredient story and tasting notes (1-600 chars)." },
+        "spiceLevel": { "type": "string", "enum": ["mild", "medium", "fiery"], "description": "Heat level indicator." },
+        "imageKey": { "type": "string", "description": "Bundled drawable preset key (hero_pickles, chicken_pickle, prawn_pickle, mango_avakai, gongura_mutton)." },
+        "price250g": { "type": "integer", "description": "Price in INR for a 250g jar." },
+        "price500g": { "type": "integer", "description": "Price in INR for a 500g jar." },
+        "price1kg": { "type": "integer", "description": "Price in INR for a 1kg jar." },
+        "stockQty": { "type": "integer", "description": "Available jar count in inventory." },
+        "shelfLifeDays": { "type": "integer", "description": "Shelf life in days from packing." },
+        "oilType": { "type": "string", "description": "Cooking oil used, e.g. Cold-pressed Sesame Oil." },
+        "featured": { "type": "boolean", "description": "Whether highlighted as a bestseller." },
+        "available": { "type": "boolean", "description": "Whether currently active on storefront." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last update timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "name",
+        "category",
+        "description",
+        "spiceLevel",
+        "imageKey",
+        "price250g",
+        "price500g",
+        "price1kg",
+        "stockQty",
+        "shelfLifeDays",
+        "oilType",
+        "featured",
+        "available",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CustomerOrder": {
+      "title": "CustomerOrder",
+      "description": "A customer pickle order with INR totals, delivery details, and tracking status.",
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "string", "description": "Firebase Auth UID of the customer." },
+        "customerEmail": { "type": "string", "description": "Email address of the customer." },
+        "customerName": { "type": "string", "description": "Recipient full name (2-80 chars)." },
+        "phone": { "type": "string", "description": "10-digit Indian phone number (10-15 chars)." },
+        "deliveryAddress": { "type": "string", "description": "Full delivery street address, city, and pincode (10-300 chars)." },
+        "notes": { "type": "string", "description": "Optional delivery or spice preference notes (0-200 chars)." },
+        "items": { "type": "array", "description": "Bounded list (1-20) of ordered pickle line-item maps." },
+        "subtotalInr": { "type": "integer", "description": "Subtotal in INR before delivery fee." },
+        "deliveryFeeInr": { "type": "integer", "description": "Delivery charge in INR (0 when subtotal >= 999)." },
+        "totalInr": { "type": "integer", "description": "Grand total in INR (subtotalInr + deliveryFeeInr)." },
+        "status": { "type": "string", "enum": ["placed", "packing", "out_for_delivery", "delivered", "cancelled"], "description": "Live fulfillment status." },
+        "paymentMethod": { "type": "string", "enum": ["cod_upi"], "description": "Pay on delivery or UPI on delivery." },
+        "stockDeducted": { "type": "boolean", "description": "Tracks whether owner has deducted inventory for this order." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Order timestamp written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Status update timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "customerId",
+        "customerEmail",
+        "customerName",
+        "phone",
+        "deliveryAddress",
+        "items",
+        "subtotalInr",
+        "deliveryFeeInr",
+        "totalInr",
+        "status",
+        "paymentMethod",
+        "stockDeducted",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private PII profile for a customer or store owner.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID matching document ID." },
+        "displayName": { "type": "string", "description": "Full display name (1-80 chars)." },
+        "email": { "type": "string", "description": "Account email address." },
+        "phone": { "type": "string", "description": "Saved delivery phone number." },
+        "defaultAddress": { "type": "string", "description": "Saved default delivery address." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Profile creation timestamp via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Profile update timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Server-provisioned marker granting store owner privileges.",
+      "type": "object",
+      "properties": {
+        "role": { "type": "string", "enum": ["owner"] }
+      },
+      "required": ["role"]
+    }
+  },
+  "firestore": {
+    "/pickles/{pickleId}": {
+      "schema": { "$ref": "#/entities/PickleProduct" },
+      "description": "Storefront catalog of homemade veg and non-veg pickles. Readable by signed-in users; writable only by owner/admin."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/CustomerOrder" },
+      "description": "Customer orders isolated by customerId, with full read/status management for verified owner/admin."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private customer delivery info isolated per userId."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Read-only self marker for provisioned admins; client writes forbidden."
+    }
+  }
+}

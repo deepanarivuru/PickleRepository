@@ -1,0 +1,6 @@
+{
+  "name": "Deepa Pickles",
+  "description": "Homemade veg and non-veg pickle storefront with INR pricing, live order tracking, and an owner inventory & sales dashboard synced via Firebase Firestore.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
